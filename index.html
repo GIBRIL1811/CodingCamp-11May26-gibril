@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Expense &amp; Budget Visualizer</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <link rel="stylesheet" href="css/style.css" />
+    <script src="js/app.js" defer></script>
+  </head>
+  <body class="theme-light">
+    <!-- Apply saved theme immediately to prevent flash of wrong theme (Req 9.4) -->
+    <script>
+      (function () {
+        try {
+          var saved = localStorage.getItem('ebv_theme');
+          if (saved === 'dark') {
+            document.body.classList.remove('theme-light');
+            document.body.classList.add('theme-dark');
+          }
+        } catch (e) { /* localStorage unavailable — keep default light theme */ }
+      })();
+    </script>
+    <header>
+      <h1>Expense &amp; Budget Visualizer</h1>
+      <button id="theme-toggle">🌙 Dark Mode</button>
+    </header>
+
+    <main>
+      <!-- Balance + Budget card -->
+      <section id="summary-card">
+        <div id="balance-display">Total: <span id="balance-amount">$0.00</span></div>
+        <div id="budget-section">
+          <input id="budget-input" type="number" />
+          <button id="budget-save">Save</button>
+          <button id="budget-clear">Clear</button>
+          <span id="budget-error"></span>
+        </div>
+      </section>
+
+      <!-- Input form card -->
+      <section id="form-card">
+        <form id="transaction-form">
+          <input id="item-name" type="text" maxlength="100" />
+          <span id="error-name"></span>
+          <input id="item-amount" type="number" step="0.01" min="0.01" />
+          <span id="error-amount"></span>
+          <input id="item-date" type="date" />
+          <span id="error-date"></span>
+          <select id="category-select"></select>
+          <span id="error-category"></span>
+          <button type="submit">Add Transaction</button>
+        </form>
+        <!-- Custom category sub-form -->
+        <div id="custom-category-section">
+          <input id="custom-cat-input" type="text" maxlength="50" />
+          <button id="custom-cat-add">Add Category</button>
+          <span id="custom-cat-error"></span>
+        </div>
+      </section>
+
+      <!-- Filter + Sort controls -->
+      <section id="controls-card">
+        <select id="month-filter"></select>
+        <select id="sort-select">
+          <option value="none">No Sort</option>
+          <option value="amount-asc">Amount ↑</option>
+          <option value="amount-desc">Amount ↓</option>
+          <option value="cat-asc">Category A–Z</option>
+          <option value="cat-desc">Category Z–A</option>
+        </select>
+      </section>
+
+      <!-- Transaction list card -->
+      <section id="list-card">
+        <ul id="transaction-list"></ul>
+        <p id="list-empty" hidden>No transactions added yet.</p>
+      </section>
+
+      <!-- Chart card -->
+      <section id="chart-card">
+        <canvas id="spending-chart"></canvas>
+        <p id="chart-empty" hidden>No spending data available.</p>
+      </section>
+    </main>
+  </body>
+</html>

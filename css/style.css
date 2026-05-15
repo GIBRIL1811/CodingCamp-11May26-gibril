@@ -1,0 +1,506 @@
+/* css/style.css — Expense & Budget Visualizer styles */
+
+/* ── CSS Custom Properties — Light Theme (default) ────────────────────────── */
+:root {
+  --bg:           #f5f5f5;
+  --surface:      #ffffff;
+  --text:         #111111;
+  --border-color: #000000;
+  --shadow-color: #000000;
+  --accent-yellow:#ffd93d;
+  --accent-pink:  #ff6b9d;
+  --accent-blue:  #4d96ff;
+  --danger:       #e00000;
+
+  /* Neobrutalism tokens */
+  --border:       2px solid var(--border-color);
+  --shadow:       4px 4px 0 var(--shadow-color);
+  --shadow-hover: 6px 6px 0 var(--shadow-color);
+  --shadow-active:2px 2px 0 var(--shadow-color);
+  --radius:       4px;
+}
+
+/* ── Dark Theme overrides ──────────────────────────────────────────────────── */
+/*
+ * Overrides all CSS custom properties defined in :root for dark mode.
+ * The Neobrutalism border/shadow treatment is preserved — --border and --shadow
+ * tokens reference --border-color and --shadow-color via var(), so they update
+ * automatically when those primitives are overridden here.
+ * Switching themes (adding/removing .theme-dark on <body>) instantly updates
+ * all visible UI elements because every colour-bearing rule uses these vars.
+ */
+body.theme-dark {
+  /* Backgrounds */
+  --bg:           #1a1a2e;   /* deep navy page background */
+  --surface:      #16213e;   /* slightly lighter navy for card surfaces */
+
+  /* Text */
+  --text:         #e0e0e0;   /* near-white body text */
+
+  /* Neobrutalism border & shadow — light colour on dark background */
+  --border-color: #e0e0e0;
+  --shadow-color: #e0e0e0;
+
+  /* Accent colours — kept bold and high-saturation for Neobrutalism */
+  --accent-yellow:#ffd93d;
+  --accent-pink:  #ff6b9d;
+  --accent-blue:  #74c0fc;
+
+  /* Danger / over-budget alert — brighter red for dark backgrounds */
+  --danger:       #ff6b6b;
+}
+
+/* ── Reset / Base ──────────────────────────────────────────────────────────── */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  padding: 0;
+  font-family: 'Segoe UI', Arial, sans-serif;
+  font-size: 16px;
+  background-color: var(--bg);
+  color: var(--text);
+  transition: background-color 0.2s, color 0.2s;
+  min-height: 100vh;
+}
+
+/* ── Layout ────────────────────────────────────────────────────────────────── */
+header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 16px 24px;
+  background-color: var(--accent-yellow);
+  border-bottom: var(--border);
+  box-shadow: var(--shadow);
+}
+
+header h1 {
+  margin: 0;
+  font-size: clamp(1.2rem, 4vw, 1.8rem);
+  font-weight: 900;
+  letter-spacing: -0.5px;
+  color: var(--border-color);
+}
+
+main {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 20px;
+  padding: 24px 16px;
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+/* Two-column layout on wider screens */
+@media (min-width: 768px) {
+  main {
+    grid-template-columns: 1fr 1fr;
+    padding: 28px 24px;
+  }
+
+  #summary-card  { grid-column: 1 / -1; }
+  #controls-card { grid-column: 1 / -1; }
+}
+
+@media (min-width: 1024px) {
+  main {
+    grid-template-columns: 1fr 1fr 1fr;
+    padding: 32px 32px;
+  }
+
+  #summary-card  { grid-column: 1 / -1; }
+  #controls-card { grid-column: 1 / -1; }
+  #list-card     { grid-column: 1 / 3; }
+  #chart-card    { grid-column: 3 / 4; }
+}
+
+/* ── Neobrutalism Card Sections ────────────────────────────────────────────── */
+#summary-card,
+#form-card,
+#controls-card,
+#list-card,
+#chart-card {
+  background-color: var(--surface);
+  border: var(--border);
+  box-shadow: var(--shadow);
+  border-radius: var(--radius);
+  padding: 20px;
+  transition: background-color 0.2s, border-color 0.2s, box-shadow 0.2s;
+}
+
+/* Each card has a distinct accent top-border for visual hierarchy */
+#summary-card  { border-top: 4px solid var(--accent-yellow); }
+#form-card     { border-top: 4px solid var(--accent-pink); }
+#controls-card { border-top: 4px solid var(--accent-blue); }
+#list-card     { border-top: 4px solid var(--accent-yellow); }
+#chart-card    { border-top: 4px solid var(--accent-pink); }
+
+/* ── Balance Display ───────────────────────────────────────────────────────── */
+#balance-display {
+  font-size: clamp(1rem, 3vw, 1.25rem);
+  font-weight: 700;
+  margin-bottom: 16px;
+  color: var(--text);
+}
+
+#balance-amount {
+  font-size: clamp(1.5rem, 5vw, 2.5rem);
+  font-weight: 900;
+  display: block;
+  margin-top: 4px;
+  color: var(--text);
+  transition: color 0.15s;
+}
+
+/* Over-budget alert — Req 8.4 */
+#balance-amount.over-budget {
+  color: var(--danger);
+}
+
+/* ── Budget Section ────────────────────────────────────────────────────────── */
+#budget-section {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+#budget-section label,
+#budget-section span:not(#budget-error) {
+  font-weight: 600;
+  font-size: 0.9rem;
+}
+
+#budget-error {
+  width: 100%;
+  font-size: 0.85rem;
+  color: var(--danger);
+  font-weight: 600;
+  min-height: 1.2em;
+}
+
+/* ── Form Card ─────────────────────────────────────────────────────────────── */
+#transaction-form {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+#transaction-form label,
+#custom-category-section label {
+  font-weight: 700;
+  font-size: 0.9rem;
+  margin-bottom: 2px;
+  display: block;
+}
+
+/* Error spans below form fields */
+#error-name,
+#error-amount,
+#error-date,
+#error-category,
+#custom-cat-error {
+  font-size: 0.82rem;
+  color: var(--danger);
+  font-weight: 600;
+  min-height: 1.2em;
+  display: block;
+  margin-bottom: 4px;
+}
+
+/* Custom category sub-form */
+#custom-category-section {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 16px;
+  padding-top: 16px;
+  border-top: var(--border);
+}
+
+#custom-cat-error {
+  width: 100%;
+}
+
+/* ── Controls Card ─────────────────────────────────────────────────────────── */
+#controls-card {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+}
+
+/* ── Transaction List Card ─────────────────────────────────────────────────── */
+#transaction-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  max-height: 420px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+/* Scrollbar styling (Webkit) */
+#transaction-list::-webkit-scrollbar {
+  width: 8px;
+}
+#transaction-list::-webkit-scrollbar-track {
+  background: var(--bg);
+  border: 1px solid var(--border-color);
+}
+#transaction-list::-webkit-scrollbar-thumb {
+  background: var(--border-color);
+  border-radius: 2px;
+}
+
+/* Individual transaction item — Neobrutalism card */
+.transaction-item {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 14px;
+  background-color: var(--bg);
+  border: var(--border);
+  box-shadow: 3px 3px 0 var(--shadow-color);
+  border-radius: var(--radius);
+  font-size: 14px;
+  transition: box-shadow 0.1s, transform 0.1s;
+}
+
+.transaction-item:hover {
+  box-shadow: 5px 5px 0 var(--shadow-color);
+  transform: translate(-1px, -1px);
+}
+
+.t-name {
+  font-weight: 700;
+  flex: 1 1 120px;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.t-amount {
+  font-weight: 900;
+  color: var(--accent-blue);
+  font-size: 1rem;
+  white-space: nowrap;
+}
+
+.t-date {
+  font-size: 0.85rem;
+  color: var(--text);
+  opacity: 0.75;
+  white-space: nowrap;
+}
+
+.t-category {
+  font-size: 0.8rem;
+  font-weight: 700;
+  background-color: var(--accent-yellow);
+  color: var(--border-color);
+  border: 1px solid var(--border-color);
+  border-radius: 3px;
+  padding: 2px 8px;
+  white-space: nowrap;
+}
+
+/* Empty-state messages */
+#list-empty,
+#chart-empty {
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--text);
+  opacity: 0.6;
+  text-align: center;
+  padding: 24px 0;
+  margin: 0;
+}
+
+/* ── Chart Card ────────────────────────────────────────────────────────────── */
+#chart-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+#spending-chart {
+  max-width: 100%;
+  max-height: 320px;
+}
+
+/* ── Interactive Elements — Neobrutalism treatment ─────────────────────────── */
+
+/* Inputs and selects */
+input[type="text"],
+input[type="number"],
+input[type="date"],
+select {
+  font-family: inherit;
+  font-size: 0.95rem;
+  color: var(--text);
+  background-color: var(--surface);
+  border: var(--border);
+  box-shadow: var(--shadow);
+  border-radius: var(--radius);
+  padding: 8px 12px;
+  outline: none;
+  width: 100%;
+  transition: box-shadow 0.1s, transform 0.1s, background-color 0.2s, color 0.2s, border-color 0.2s;
+  appearance: none;
+  -webkit-appearance: none;
+}
+
+input[type="text"]:focus,
+input[type="number"]:focus,
+input[type="date"]:focus,
+select:focus {
+  box-shadow: var(--shadow-hover);
+  transform: translate(-1px, -1px);
+  outline: none;
+}
+
+input[type="text"]:active,
+input[type="number"]:active,
+input[type="date"]:active,
+select:active {
+  box-shadow: var(--shadow-active);
+  transform: translate(1px, 1px);
+}
+
+/* Select arrow */
+select {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%23000' stroke-width='2' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 12px center;
+  padding-right: 36px;
+  cursor: pointer;
+}
+
+body.theme-dark select {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%23e0e0e0' stroke-width='2' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+}
+
+/* Buttons */
+button {
+  font-family: inherit;
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: var(--border-color);
+  background-color: var(--accent-yellow);
+  border: var(--border);
+  box-shadow: var(--shadow);
+  border-radius: var(--radius);
+  padding: 8px 16px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: box-shadow 0.1s, transform 0.1s, background-color 0.15s;
+  line-height: 1.2;
+}
+
+button:hover {
+  box-shadow: var(--shadow-hover);
+  transform: translate(-1px, -1px);
+}
+
+button:active {
+  box-shadow: var(--shadow-active);
+  transform: translate(2px, 2px);
+}
+
+button:focus-visible {
+  outline: 3px solid var(--accent-blue);
+  outline-offset: 2px;
+}
+
+/* Submit / primary action button */
+button[type="submit"],
+#budget-save,
+#custom-cat-add {
+  background-color: var(--accent-pink);
+  color: #fff;
+}
+
+button[type="submit"]:hover,
+#budget-save:hover,
+#custom-cat-add:hover {
+  background-color: var(--accent-pink);
+  filter: brightness(1.08);
+}
+
+/* Danger / secondary buttons */
+#budget-clear {
+  background-color: var(--surface);
+}
+
+/* Delete button inside transaction items */
+.btn-delete {
+  background-color: var(--danger);
+  color: #fff;
+  font-size: 0.8rem;
+  padding: 5px 10px;
+  margin-left: auto;
+  flex-shrink: 0;
+}
+
+.btn-delete:hover {
+  filter: brightness(1.1);
+}
+
+/* Theme toggle button */
+#theme-toggle {
+  background-color: var(--surface);
+  font-size: 0.9rem;
+}
+
+/* ── Responsive tweaks ─────────────────────────────────────────────────────── */
+@media (max-width: 480px) {
+  header {
+    padding: 12px 16px;
+  }
+
+  main {
+    padding: 16px 12px;
+    gap: 16px;
+  }
+
+  #summary-card,
+  #form-card,
+  #controls-card,
+  #list-card,
+  #chart-card {
+    padding: 14px;
+  }
+
+  .transaction-item {
+    font-size: 13px;
+  }
+
+  #balance-amount {
+    font-size: 1.8rem;
+  }
+}
+
+@media (min-width: 320px) and (max-width: 767px) {
+  input[type="text"],
+  input[type="number"],
+  input[type="date"],
+  select,
+  button {
+    font-size: 16px; /* Prevent iOS zoom on focus */
+  }
+}
